@@ -1,0 +1,18 @@
+# Godot editor cache
+.godot/
+
+# Local game data
+savegame.json
+savegame.json.*.tmp
+custom_music/
+
+# Local machine files and credentials
+.DS_Store
+.env
+.env.*
+credentials.json
+export_credentials.cfg
+*.key
+*.pem
+*.p12
+*.pfx

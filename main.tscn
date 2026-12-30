@@ -1,0 +1,1586 @@
+[gd_scene load_steps=35 format=3]
+
+[ext_resource type="Script" path="res://shop.gd" id="1_game"]
+[ext_resource type="Theme" path="res://theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://main-menu.png" id="3_menu"]
+[ext_resource type="Texture2D" path="res://inside.png" id="4_shop"]
+[ext_resource type="Texture2D" path="res://counter.png" id="5_prep"]
+[ext_resource type="Texture2D" path="res://order.png" id="6_order"]
+[ext_resource type="Texture2D" path="res://scoop.png" id="7_scoop"]
+[ext_resource type="Script" path="res://dessert.gd" id="8_dessert"]
+[ext_resource type="Texture2D" path="res://thinkbox.png" id="9_thinkbox"]
+[ext_resource type="Texture2D" path="res://waffle.png" id="10_waffle_rack"]
+[ext_resource type="Texture2D" path="res://cup.png" id="11_cup_stack"]
+[ext_resource type="Texture2D" path="res://cherrynsprinkles.png" id="12_topping_tray"]
+[ext_resource type="Texture2D" path="res://ui/menuthingy.webp" id="13_pause"]
+[ext_resource type="Texture2D" path="res://ui/home.webp" id="14_home"]
+[ext_resource type="Texture2D" path="res://ui/settings.webp" id="15_settings"]
+[ext_resource type="Texture2D" path="res://ui/arrow.webp" id="16_arrow"]
+[ext_resource type="AudioStream" path="res://music/Song 1.wav" id="17_song"]
+[ext_resource type="AudioStream" path="res://music/Song 2.wav" id="18_song"]
+[ext_resource type="AudioStream" path="res://music/Song 3.wav" id="19_song"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(1, 0.955, 0.87, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.52, 0.33, 0.19, 1)
+corner_radius_top_left = 21
+corner_radius_top_right = 21
+corner_radius_bottom_right = 21
+corner_radius_bottom_left = 21
+shadow_color = Color(0.18, 0.11, 0.07, 0.3)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="MusicField"]
+content_margin_left = 14.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+bg_color = Color(1, 0.98, 0.93, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.72, 0.58, 0.41, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="LocalizedPlayFill"]
+bg_color = Color(0.86, 0.39, 0.31, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="LocalizedMenuCream"]
+bg_color = Color(0.995, 0.895, 0.745, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="LocalizedTicketPaper"]
+bg_color = Color(0.979, 0.925, 0.842, 1)
+
+[sub_resource type="AtlasTexture" id="PauseIcon"]
+atlas = ExtResource("13_pause")
+region = Rect2(417, 299, 1146, 894)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="HomeIcon"]
+atlas = ExtResource("14_home")
+region = Rect2(358, 177, 1197, 1199)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="SettingsIcon"]
+atlas = ExtResource("15_settings")
+region = Rect2(64, 206, 1110, 1111)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ServeIcon"]
+atlas = ExtResource("16_arrow")
+region = Rect2(349, 161, 1258, 1261)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Thinkbox"]
+atlas = ExtResource("9_thinkbox")
+region = Rect2(34, 100, 276, 181)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="WaffleRack"]
+atlas = ExtResource("10_waffle_rack")
+region = Rect2(52, 84, 1130, 1001)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="CupStack"]
+atlas = ExtResource("11_cup_stack")
+region = Rect2(258, 56, 722, 1163)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ToppingTray"]
+atlas = ExtResource("12_topping_tray")
+region = Rect2(490, 224, 1031, 450)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="MoodTrack"]
+bg_color = Color(0.9, 0.83, 0.72, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="MoodFill"]
+bg_color = Color(0.38, 0.57, 0.43, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="CreamCrumble" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_game")
+music_tracks = Array[AudioStream]([ExtResource("17_song"), ExtResource("18_song"), ExtResource("19_song")])
+
+[node name="Menu" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Storefront" type="TextureRect" parent="Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_menu")
+expand_mode = 1
+
+[node name="Play" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1223.0
+offset_top = 387.0
+offset_right = 1612.0
+offset_bottom = 495.0
+tooltip_text = "Play"
+accessibility_name = "Play"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArtButton"
+
+[node name="LocalizedPlay" type="Label" parent="Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1230.0
+offset_top = 393.0
+offset_right = 1603.0
+offset_bottom = 487.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
+theme_override_styles/normal = SubResource("LocalizedPlayFill")
+theme_override_font_sizes/font_size = 41
+text = "Play"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ContinueDay" type="Label" parent="Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1223.0
+offset_top = 340.0
+offset_right = 1612.0
+offset_bottom = 378.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SettingsButton" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1223.0
+offset_top = 656.0
+offset_right = 1612.0
+offset_bottom = 763.0
+tooltip_text = "Settings"
+accessibility_name = "Settings"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArtButton"
+
+[node name="LocalizedSettings" type="Label" parent="Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1230.0
+offset_top = 662.0
+offset_right = 1603.0
+offset_bottom = 755.0
+mouse_filter = 2
+theme_override_styles/normal = SubResource("LocalizedMenuCream")
+theme_override_font_sizes/font_size = 41
+text = "Settings"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StoreButton" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1223.0
+offset_top = 524.0
+offset_right = 1612.0
+offset_bottom = 632.0
+tooltip_text = "Shop"
+accessibility_name = "Shop"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArtButton"
+
+[node name="LocalizedShop" type="Label" parent="Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1230.0
+offset_top = 530.0
+offset_right = 1603.0
+offset_bottom = 624.0
+mouse_filter = 2
+theme_override_styles/normal = SubResource("LocalizedMenuCream")
+theme_override_font_sizes/font_size = 41
+text = "Shop"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shop" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Interior" type="TextureRect" parent="Shop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_shop")
+expand_mode = 1
+
+[node name="CustomerArea" type="Control" parent="Shop"]
+layout_mode = 0
+offset_left = 435.0
+offset_top = 250.0
+offset_right = 930.0
+offset_bottom = 816.0
+clip_contents = true
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Shop/CustomerArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 61.0
+offset_right = 495.0
+offset_bottom = 566.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OrderBubble" type="TextureRect" parent="Shop"]
+layout_mode = 0
+offset_left = 841.0
+offset_top = 320.0
+offset_right = 1561.0
+offset_bottom = 792.0
+mouse_filter = 2
+texture = SubResource("Thinkbox")
+expand_mode = 1
+
+[node name="Dialogue" type="Label" parent="Shop/OrderBubble"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 67.0
+offset_right = 620.0
+offset_bottom = 267.0
+mouse_filter = 0
+theme_override_font_sizes/font_size = 31
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="AskAgain" type="Button" parent="Shop/OrderBubble"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 283.0
+offset_right = 301.0
+offset_bottom = 342.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 26
+text = "What?"
+
+[node name="DialogueAction" type="Button" parent="Shop/OrderBubble"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 390.0
+offset_top = 283.0
+offset_right = 620.0
+offset_bottom = 342.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 26
+text = "OK"
+
+[node name="Prep" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Counter" type="TextureRect" parent="Prep"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("5_prep")
+expand_mode = 1
+
+[node name="ToppingTray" type="TextureRect" parent="Prep"]
+layout_mode = 0
+offset_left = 1245.0
+offset_top = 563.0
+offset_right = 1670.0
+offset_bottom = 751.0
+mouse_filter = 2
+texture = SubResource("ToppingTray")
+expand_mode = 1
+
+[node name="Dessert" type="Control" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 600.0
+offset_top = 130.0
+offset_right = 1120.0
+offset_bottom = 746.0
+mouse_filter = 2
+script = ExtResource("8_dessert")
+
+[node name="Chocolate" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 49.0
+offset_top = 502.0
+offset_right = 233.0
+offset_bottom = 601.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Chocolate"
+theme_type_variation = &"CounterButton"
+
+[node name="Vanilla" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 244.0
+offset_top = 502.0
+offset_right = 420.0
+offset_bottom = 601.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Vanilla"
+theme_type_variation = &"CounterButton"
+
+[node name="Blueberry" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 430.0
+offset_top = 502.0
+offset_right = 601.0
+offset_bottom = 601.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Blueberry"
+theme_type_variation = &"CounterButton"
+
+[node name="Strawberry" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 612.0
+offset_right = 218.0
+offset_bottom = 727.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Strawberry"
+theme_type_variation = &"CounterButton"
+
+[node name="Pistachio" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 231.0
+offset_top = 612.0
+offset_right = 421.0
+offset_bottom = 727.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Pistachio"
+theme_type_variation = &"CounterButton"
+
+[node name="Mango" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 433.0
+offset_top = 612.0
+offset_right = 609.0
+offset_bottom = 727.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Mango"
+theme_type_variation = &"CounterButton"
+
+[node name="Cone" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1019.0
+offset_top = 369.0
+offset_right = 1204.0
+offset_bottom = 552.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Waffle cone"
+theme_type_variation = &"CounterButton"
+toggle_mode = true
+
+[node name="Artwork" type="TextureRect" parent="Prep/Cone"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+texture = SubResource("WaffleRack")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cup" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1208.0
+offset_top = 349.0
+offset_right = 1324.0
+offset_bottom = 552.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Cup"
+theme_type_variation = &"CounterButton"
+toggle_mode = true
+
+[node name="Artwork" type="TextureRect" parent="Prep/Cup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+texture = SubResource("CupStack")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sprinkles" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1295.0
+offset_top = 589.0
+offset_right = 1460.0
+offset_bottom = 705.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Sprinkles"
+theme_type_variation = &"CounterButton"
+toggle_mode = true
+
+[node name="Cherry" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1466.0
+offset_top = 589.0
+offset_right = 1644.0
+offset_bottom = 705.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Cherries"
+theme_type_variation = &"CounterButton"
+toggle_mode = true
+
+[node name="ChocolateDrizzle" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1414.0
+offset_top = 398.0
+offset_right = 1512.0
+offset_bottom = 562.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Chocolate drizzle"
+theme_type_variation = &"CounterButton"
+toggle_mode = true
+
+[node name="CaramelDrizzle" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1518.0
+offset_top = 398.0
+offset_right = 1610.0
+offset_bottom = 562.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Caramel drizzle"
+theme_type_variation = &"CounterButton"
+toggle_mode = true
+
+[node name="Clear" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 674.0
+offset_top = 749.0
+offset_right = 800.0
+offset_bottom = 818.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 26
+text = "Clear"
+
+[node name="Undo" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 816.0
+offset_top = 749.0
+offset_right = 1003.0
+offset_bottom = 818.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 26
+text = "Undo $1"
+
+[node name="Serve" type="Button" parent="Prep"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1532.0
+offset_top = 803.0
+offset_right = 1632.0
+offset_bottom = 903.0
+accessibility_name = "Serve order"
+tooltip_text = "Serve order"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArtButton"
+icon = SubResource("ServeIcon")
+icon_alignment = 1
+expand_icon = true
+
+[node name="ScoopTool" type="TextureRect" parent="Prep"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 188.0
+offset_bottom = 188.0
+mouse_filter = 2
+texture = ExtResource("7_scoop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ClockDisplay" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 591.0
+offset_top = 19.0
+offset_right = 788.0
+offset_bottom = 99.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="ClockDay" type="Label" parent="ClockDisplay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 185.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="ClockTime" type="Label" parent="ClockDisplay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 32.0
+offset_right = 185.0
+offset_bottom = 70.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="CashDisplay" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 804.0
+offset_top = 19.0
+offset_right = 1022.0
+offset_bottom = 99.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Cash" type="Label" parent="CashDisplay"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MoodDisplay" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1038.0
+offset_top = 19.0
+offset_right = 1290.0
+offset_bottom = 99.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="MoodText" type="Label" parent="MoodDisplay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 240.0
+offset_bottom = 45.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 28
+text = "Mood 100%"
+horizontal_alignment = 1
+
+[node name="MoodMeter" type="ProgressBar" parent="MoodDisplay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 19.0
+offset_top = 52.0
+offset_right = 233.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("MoodTrack")
+theme_override_styles/fill = SubResource("MoodFill")
+value = 100.0
+show_percentage = false
+
+[node name="Summary" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Interior" type="TextureRect" parent="Summary"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_shop")
+expand_mode = 1
+
+[node name="Shade" type="ColorRect" parent="Summary"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.21, 0.14, 0.08, 0.48)
+
+[node name="ShiftReceipt" type="Panel" parent="Summary"]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 79.0
+offset_right = 1190.0
+offset_bottom = 863.0
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="ShiftTitle" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 52.0
+offset_top = 29.0
+offset_right = 658.0
+offset_bottom = 96.0
+theme_override_font_sizes/font_size = 45
+horizontal_alignment = 1
+
+[node name="ShiftStats" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 54.0
+offset_top = 106.0
+offset_right = 656.0
+offset_bottom = 151.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 1
+
+[node name="HeaderRule" type="ColorRect" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 155.0
+offset_right = 642.0
+offset_bottom = 157.0
+mouse_filter = 2
+color = Color(0.76, 0.61, 0.46, 1)
+
+[node name="TotalsRule" type="ColorRect" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 509.0
+offset_right = 642.0
+offset_bottom = 511.0
+mouse_filter = 2
+color = Color(0.76, 0.61, 0.46, 1)
+
+[node name="PaymentsLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 166.0
+offset_right = 361.0
+offset_bottom = 205.0
+theme_override_font_sizes/font_size = 27
+text = "Payments received"
+
+[node name="ShiftPayments" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 166.0
+offset_right = 642.0
+offset_bottom = 205.0
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 2
+
+[node name="RefundsLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 214.0
+offset_right = 361.0
+offset_bottom = 253.0
+theme_override_font_sizes/font_size = 27
+text = "Refunds"
+
+[node name="ShiftRefunds" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 214.0
+offset_right = 642.0
+offset_bottom = 253.0
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 2
+
+[node name="IngredientsLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 262.0
+offset_right = 361.0
+offset_bottom = 301.0
+theme_override_font_sizes/font_size = 27
+text = "Ingredients"
+
+[node name="ShiftIngredients" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 262.0
+offset_right = 642.0
+offset_bottom = 301.0
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 2
+
+[node name="UndoLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 310.0
+offset_right = 361.0
+offset_bottom = 349.0
+theme_override_font_sizes/font_size = 27
+text = "Undo fees"
+
+[node name="ShiftUndo" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 310.0
+offset_right = 642.0
+offset_bottom = 349.0
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 2
+
+[node name="TipsLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 358.0
+offset_right = 361.0
+offset_bottom = 397.0
+theme_override_font_sizes/font_size = 27
+text = "Tips"
+
+[node name="ShiftTips" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 358.0
+offset_right = 642.0
+offset_bottom = 397.0
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 2
+
+[node name="RentLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 406.0
+offset_right = 361.0
+offset_bottom = 445.0
+theme_override_font_sizes/font_size = 27
+text = "Rent"
+
+[node name="ShiftRent" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 406.0
+offset_right = 642.0
+offset_bottom = 445.0
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 2
+
+[node name="RepairLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 454.0
+offset_right = 432.0
+offset_bottom = 493.0
+theme_override_font_sizes/font_size = 27
+text = "Freezer repair"
+
+[node name="ShiftRepair" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 454.0
+offset_right = 642.0
+offset_bottom = 493.0
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 2
+
+[node name="NetLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 531.0
+offset_right = 361.0
+offset_bottom = 575.0
+theme_override_font_sizes/font_size = 32
+text = "Day result"
+
+[node name="ShiftNet" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 531.0
+offset_right = 642.0
+offset_bottom = 575.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+
+[node name="CashLabel" type="Label" parent="Summary/ShiftReceipt"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 594.0
+offset_right = 361.0
+offset_bottom = 638.0
+theme_override_font_sizes/font_size = 32
+text = "Cash on hand"
+
+[node name="ShiftCash" type="Label" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 594.0
+offset_right = 642.0
+offset_bottom = 638.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+
+[node name="SummaryMenu" type="Button" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 68.0
+offset_top = 681.0
+offset_right = 340.0
+offset_bottom = 749.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 28
+text = "Main menu"
+
+[node name="NextShift" type="Button" parent="Summary/ShiftReceipt"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 366.0
+offset_top = 681.0
+offset_right = 642.0
+offset_bottom = 749.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 28
+text = "Next day"
+
+[node name="StoreOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.22, 0.14, 0.09, 0.42)
+
+[node name="StorePanel" type="Panel" parent="StoreOverlay"]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 156.0
+offset_right = 1190.0
+offset_bottom = 786.0
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Title" type="Label" parent="StoreOverlay/StorePanel"]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 36.0
+offset_right = 665.0
+offset_bottom = 101.0
+theme_override_font_sizes/font_size = 46
+text = "Shop"
+horizontal_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="StoreOverlay/StorePanel"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 131.0
+offset_right = 642.0
+offset_bottom = 133.0
+mouse_filter = 2
+color = Color(0.76, 0.61, 0.46, 1)
+
+[node name="CashLabel" type="Label" parent="StoreOverlay/StorePanel"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 168.0
+offset_right = 361.0
+offset_bottom = 210.0
+theme_override_font_sizes/font_size = 29
+text = "Cash on hand"
+
+[node name="StoreCash" type="Label" parent="StoreOverlay/StorePanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 168.0
+offset_right = 642.0
+offset_bottom = 210.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 2
+
+[node name="RatingLabel" type="Label" parent="StoreOverlay/StorePanel"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 247.0
+offset_right = 361.0
+offset_bottom = 289.0
+theme_override_font_sizes/font_size = 29
+text = "Shop rating"
+
+[node name="StoreRating" type="Label" parent="StoreOverlay/StorePanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 247.0
+offset_right = 642.0
+offset_bottom = 289.0
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 2
+
+[node name="RentLabel" type="Label" parent="StoreOverlay/StorePanel"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 326.0
+offset_right = 361.0
+offset_bottom = 368.0
+theme_override_font_sizes/font_size = 29
+text = "Rent"
+
+[node name="StoreRent" type="Label" parent="StoreOverlay/StorePanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 326.0
+offset_right = 642.0
+offset_bottom = 368.0
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 2
+
+[node name="RepairsLabel" type="Label" parent="StoreOverlay/StorePanel"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 405.0
+offset_right = 432.0
+offset_bottom = 447.0
+theme_override_font_sizes/font_size = 29
+text = "Freezer service"
+
+[node name="StoreRepairs" type="Label" parent="StoreOverlay/StorePanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 365.0
+offset_top = 405.0
+offset_right = 642.0
+offset_bottom = 447.0
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 2
+
+
+[node name="StoreBack" type="Button" parent="StoreOverlay/StorePanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 245.0
+offset_top = 512.0
+offset_right = 465.0
+offset_bottom = 580.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 28
+text = "Back"
+
+[node name="OrderOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.15, 0.09, 0.05, 0.51)
+
+[node name="OrderSheet" type="TextureRect" parent="OrderOverlay"]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 27.0
+offset_right = 1190.0
+offset_bottom = 915.0
+mouse_filter = 2
+texture = ExtResource("6_order")
+expand_mode = 1
+
+[node name="LocalizedOrderTitle" type="Label" parent="OrderOverlay/OrderSheet"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 186.0
+offset_top = 82.0
+offset_right = 524.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_styles/normal = SubResource("LocalizedTicketPaper")
+theme_override_font_sizes/font_size = 49
+text = "Order"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OrderScroll" type="ScrollContainer" parent="OrderOverlay/OrderSheet"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 108.0
+offset_top = 206.0
+offset_right = 602.0
+offset_bottom = 688.0
+horizontal_scroll_mode = 0
+
+[node name="OrderDetails" type="Label" parent="OrderOverlay/OrderSheet/OrderScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+autowrap_mode = 3
+
+[node name="OrderClose" type="Button" parent="OrderOverlay/OrderSheet"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 258.0
+offset_top = 713.0
+offset_right = 452.0
+offset_bottom = 779.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 28
+text = "Close"
+
+[node name="PauseOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.38)
+
+[node name="PausePanel" type="Panel" parent="PauseOverlay"]
+layout_mode = 0
+offset_left = 1459.0
+offset_top = 101.0
+offset_right = 1645.0
+offset_bottom = 192.0
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="PauseSettings" type="Button" parent="PauseOverlay/PausePanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 17.0
+offset_top = 15.0
+offset_right = 79.0
+offset_bottom = 77.0
+accessibility_name = "Settings"
+tooltip_text = "Settings"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArtButton"
+icon = SubResource("SettingsIcon")
+icon_alignment = 1
+expand_icon = true
+
+[node name="PauseMainMenu" type="Button" parent="PauseOverlay/PausePanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 107.0
+offset_top = 15.0
+offset_right = 169.0
+offset_bottom = 77.0
+accessibility_name = "Main menu"
+tooltip_text = "Main menu"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArtButton"
+icon = SubResource("HomeIcon")
+icon_alignment = 1
+expand_icon = true
+
+[node name="PauseButton" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1551.0
+offset_top = 19.0
+offset_right = 1645.0
+offset_bottom = 91.0
+accessibility_name = "Pause"
+tooltip_text = "Pause"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArtButton"
+icon = SubResource("PauseIcon")
+icon_alignment = 1
+expand_icon = true
+
+[node name="OrderButton" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1391.0
+offset_top = 23.0
+offset_right = 1535.0
+offset_bottom = 87.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 29
+text = "Order"
+
+[node name="SettingsOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.22, 0.14, 0.09, 0.42)
+
+[node name="SettingsPanel" type="Panel" parent="SettingsOverlay"]
+layout_mode = 0
+offset_left = 185.0
+offset_top = 117.0
+offset_right = 1485.0
+offset_bottom = 825.0
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Title" type="Label" parent="SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 25.0
+offset_right = 1246.0
+offset_bottom = 89.0
+theme_override_font_sizes/font_size = 42
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="LanguageLabel" type="Label" parent="SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 104.0
+offset_right = 476.0
+offset_bottom = 142.0
+theme_override_font_sizes/font_size = 28
+text = "Language"
+vertical_alignment = 1
+
+[node name="LanguageOption" type="OptionButton" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 148.0
+offset_right = 476.0
+offset_bottom = 200.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Language"
+theme_override_font_sizes/font_size = 27
+
+[node name="Fullscreen" type="CheckButton" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 221.0
+offset_right = 476.0
+offset_bottom = 273.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.24, 0.17, 0.12, 1)
+theme_override_colors/font_hover_color = Color(0.24, 0.17, 0.12, 1)
+theme_override_colors/font_pressed_color = Color(0.24, 0.17, 0.12, 1)
+theme_override_colors/font_focus_color = Color(0.24, 0.17, 0.12, 1)
+theme_override_font_sizes/font_size = 28
+text = "Fullscreen"
+
+[node name="MusicLabel" type="Label" parent="SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 307.0
+offset_right = 476.0
+offset_bottom = 345.0
+theme_override_font_sizes/font_size = 26
+text = "Music volume"
+vertical_alignment = 1
+
+[node name="MusicVolume" type="HSlider" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 355.0
+offset_right = 380.0
+offset_bottom = 393.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Music volume"
+value = 100.0
+
+[node name="MusicValue" type="Label" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 384.0
+offset_top = 350.0
+offset_right = 476.0
+offset_bottom = 398.0
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SoundLabel" type="Label" parent="SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 422.0
+offset_right = 476.0
+offset_bottom = 460.0
+theme_override_font_sizes/font_size = 26
+text = "Sound effects"
+vertical_alignment = 1
+
+[node name="SoundVolume" type="HSlider" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 470.0
+offset_right = 380.0
+offset_bottom = 508.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Sound effects"
+value = 100.0
+
+[node name="SoundValue" type="Label" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 384.0
+offset_top = 465.0
+offset_right = 476.0
+offset_bottom = 513.0
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="TrackLabel" type="Label" parent="SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 552.0
+offset_top = 104.0
+offset_right = 1242.0
+offset_bottom = 142.0
+theme_override_font_sizes/font_size = 26
+text = "Play any music"
+vertical_alignment = 1
+
+[node name="TrackOption" type="OptionButton" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 552.0
+offset_top = 151.0
+offset_right = 1006.0
+offset_bottom = 203.0
+mouse_default_cursor_shape = 2
+accessibility_name = "Music track"
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+fit_to_longest_item = false
+
+[node name="AddMusic" type="Button" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 151.0
+offset_right = 1242.0
+offset_bottom = 203.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 23
+text = "Add music"
+
+[node name="NowPlaying" type="Label" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 552.0
+offset_top = 220.0
+offset_right = 1242.0
+offset_bottom = 259.0
+theme_override_font_sizes/font_size = 26
+text_overrun_behavior = 3
+vertical_alignment = 1
+
+[node name="MusicPosition" type="HSlider" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 552.0
+offset_top = 268.0
+offset_right = 1242.0
+offset_bottom = 303.0
+accessibility_name = "Playback position"
+mouse_default_cursor_shape = 2
+max_value = 0.0
+step = 0.1
+
+[node name="MusicTime" type="Label" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 552.0
+offset_top = 306.0
+offset_right = 1242.0
+offset_bottom = 338.0
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="MusicToggle" type="Button" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 552.0
+offset_top = 345.0
+offset_right = 814.0
+offset_bottom = 399.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 23
+text = "Play"
+
+[node name="MusicSkip" type="Button" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 826.0
+offset_top = 345.0
+offset_right = 1011.0
+offset_bottom = 399.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 23
+text = "Skip"
+
+[node name="MusicImport" type="Control" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 552.0
+offset_top = 431.0
+offset_right = 1242.0
+offset_bottom = 548.0
+mouse_filter = 2
+
+[node name="MusicPath" type="LineEdit" parent="SettingsOverlay/SettingsPanel/MusicImport"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 345.0
+offset_bottom = 54.0
+theme_override_styles/normal = SubResource("MusicField")
+theme_override_colors/font_color = Color(0.24, 0.17, 0.12, 1)
+theme_override_colors/font_placeholder_color = Color(0.43, 0.35, 0.28, 1)
+theme_override_colors/caret_color = Color(0.24, 0.17, 0.12, 1)
+theme_override_font_sizes/font_size = 23
+accessibility_name = "Audio file path"
+placeholder_text = "Audio file path"
+
+[node name="BrowseMusic" type="Button" parent="SettingsOverlay/SettingsPanel/MusicImport"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 357.0
+offset_right = 486.0
+offset_bottom = 54.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 23
+text = "Browse"
+
+[node name="AddSong" type="Button" parent="SettingsOverlay/SettingsPanel/MusicImport"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 498.0
+offset_right = 690.0
+offset_bottom = 54.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 22
+text = "Add song"
+
+[node name="MusicStatus" type="Label" parent="SettingsOverlay/SettingsPanel/MusicImport"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 62.0
+offset_right = 690.0
+offset_bottom = 117.0
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="ResetProgress" type="Button" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 625.0
+offset_right = 407.0
+offset_bottom = 683.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ResetButton"
+theme_override_font_sizes/font_size = 28
+text = "Reset progress"
+
+[node name="SettingsBack" type="Button" parent="SettingsOverlay/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 625.0
+offset_right = 1242.0
+offset_bottom = 683.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 28
+text = "Back"
+
+[node name="MusicFileDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Add music"
+initial_position = 2
+size = Vector2i(850, 560)
+visible = false
+file_mode = 1
+access = 2
+filters = PackedStringArray("*.mp3 ; MP3", "*.ogg ; Ogg Vorbis", "*.wav ; WAV")
+use_native_dialog = true
+
+[node name="ResetOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.22, 0.14, 0.09, 0.42)
+
+[node name="ResetPanel" type="Panel" parent="ResetOverlay"]
+layout_mode = 0
+offset_left = 470.0
+offset_top = 305.0
+offset_right = 1200.0
+offset_bottom = 637.0
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="ResetTitle" type="Label" parent="ResetOverlay/ResetPanel"]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 27.0
+offset_right = 688.0
+offset_bottom = 79.0
+theme_override_font_sizes/font_size = 34
+text = "Reset your progress?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ResetExplanation" type="Label" parent="ResetOverlay/ResetPanel"]
+layout_mode = 0
+offset_left = 55.0
+offset_top = 91.0
+offset_right = 675.0
+offset_bottom = 189.0
+theme_override_font_sizes/font_size = 25
+text = "This will erase your save and start a new game on day 1. Your settings will be kept."
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ResetError" type="Label" parent="ResetOverlay/ResetPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 38.0
+offset_top = 194.0
+offset_right = 692.0
+offset_bottom = 236.0
+theme_override_colors/font_color = Color(0.62, 0.21, 0.18, 1)
+theme_override_font_sizes/font_size = 23
+text = "Could not reset your progress."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CancelReset" type="Button" parent="ResetOverlay/ResetPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 55.0
+offset_top = 248.0
+offset_right = 339.0
+offset_bottom = 303.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 25
+text = "Cancel"
+
+[node name="ConfirmReset" type="Button" parent="ResetOverlay/ResetPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 391.0
+offset_top = 248.0
+offset_right = 675.0
+offset_bottom = 303.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ResetButton"
+theme_override_font_sizes/font_size = 25
+text = "Reset progress"
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+process_mode = 3
+bus = &"Music"

@@ -1,0 +1,127 @@
+keys,ru,es
+Play,Играть,Jugar
+Continue day %d,Продолжить день %d,Continuar el día %d
+Settings,Настройки,Ajustes
+Reset progress,Сбросить прогресс,Reiniciar progreso
+Reset your progress?,Сбросить прогресс?,¿Reiniciar tu progreso?
+This will erase your save and start a new game on day 1. Your settings will be kept.,Сохранение будет удалено. Новая игра начнётся с первого дня. Настройки сохранятся.,Se borrará tu partida y empezarás de nuevo en el día 1. Se conservarán tus ajustes.
+Could not reset your progress.,Не удалось сбросить прогресс.,No se pudo reiniciar tu progreso.
+Cancel,Отмена,Cancelar
+Shop,Магазин,Tienda
+What?,Что?,¿Qué?
+OK,ОК,Vale
+Next,Дальше,Siguiente
+Chocolate,Шоколад,Chocolate
+Vanilla,Ваниль,Vainilla
+Blueberry,Черника,Arándano
+Strawberry,Клубника,Fresa
+Pistachio,Фисташка,Pistacho
+Mango,Манго,Mango
+Waffle cone,Вафельный рожок,Cono de barquillo
+Cup,Стаканчик,Vasito
+Sprinkles,Посыпка,Chispas de colores
+Cherries,Вишенки,Cerezas
+Chocolate drizzle,Шоколадный соус,Sirope de chocolate
+Caramel drizzle,Карамельный соус,Sirope de caramelo
+Clear,Очистить,Vaciar
+Undo $1,Отмена $1,Deshacer $1
+Serve order,Подать заказ,Servir pedido
+Mood 100%,Настроение 100%,Ánimo 100%
+Mood %d%%,Настроение %d%%,Ánimo %d%%
+Payments received,Оплата заказов,Pagos recibidos
+Refunds,Возвраты,Reembolsos
+Ingredients,Ингредиенты,Ingredientes
+Undo fees,Плата за отмену,Coste de deshacer
+Tips,Чаевые,Propinas
+Rent,Аренда,Alquiler
+Freezer repair,Ремонт морозильника,Reparación del congelador
+Day result,Итог дня,Balance del día
+Cash on hand,Деньги в кассе,Dinero en caja
+Main menu,Главное меню,Menú principal
+Next day,Следующий день,Día siguiente
+Shop rating,Рейтинг магазина,Valoración
+Freezer service,Сервис морозильника,Servicio del congelador
+Back,Назад,Volver
+Close,Закрыть,Cerrar
+Pause,Пауза,Pausa
+Resume,Продолжить игру,Reanudar
+Order,Заказ,Pedido
+Fullscreen,Полноэкранный режим,Pantalla completa
+Language,Язык,Idioma
+Music volume,Громкость музыки,Volumen de música
+Sound effects,Звуки,Efectos de sonido
+Music track,Музыкальный трек,Canción
+No tracks yet,Пока нет треков,Aún no hay canciones
+Track %d,Трек %d,Pista %d
+Play any music,Слушайте свою музыку,Reproduce tu música
+Add music,Добавить музыку,Añadir música
+Now playing: %s,Сейчас играет: %s,Sonando: %s
+Playback position,Позиция воспроизведения,Posición de reproducción
+Resume music,Продолжить музыку,Reanudar música
+Skip,Пропустить,Saltar
+Audio file path,Путь к аудиофайлу,Ruta del archivo de audio
+Browse,Обзор,Examinar
+Add song,Добавить трек,Añadir canción
+"Choose an MP3, OGG, or WAV file saved on your device.","Выберите файл MP3, OGG или WAV на устройстве.","Elige un archivo MP3, OGG o WAV guardado en tu dispositivo."
+Some audio files could not be added.,Не удалось добавить некоторые аудиофайлы.,No se pudieron añadir algunos archivos de audio.
+Day %d,День %d,Día %d
+Cash %s,Касса %s,Caja %s
+New shop,Новый магазин,Tienda nueva
+%s / day,%s в день,%s al día
+%s on Day %d,"%s, день %d",%s el día %d
+Day %d complete,День %d завершён,Día %d terminado
+No orders served,Нет выполненных заказов,No se sirvieron pedidos
+%d of %d orders correct   ·   Average mood %d%%,Верных заказов: %d из %d   ·   Среднее настроение: %d%%,%d de %d pedidos correctos   ·   Ánimo medio: %d%%
+"Hi... uh... sorry, I had this rehearsed.","Привет… э… извините, я даже репетировал.","Hola… eh… perdón, lo tenía ensayado."
+"Oh, it's my turn? Um... hi.","Ой, уже моя очередь? Э… здравствуйте.",¿Ya me toca? Eh… hola.
+"Hi... I, uh... okay. I know what I want.","Привет… я, э… ладно, я знаю, чего хочу.","Hola… yo, eh… ya sé qué quiero."
+Hey... um. Is it okay if I take a second?,Привет… э… можно мне секунду подумать?,Hola… eh… ¿me das un segundo?
+Bro... really? I thought this was the easy part.,"Бро… серьёзно? Я думал, это самое простое.",Amigo… ¿en serio? Pensé que esta era la parte fácil.
+"Oh. You just made whatever you felt like, huh?","А. Вы просто сделали что захотели, да?","Ah. Preparaste lo que te dio la gana, ¿no?"
+"Wow. You were so sure of yourself, too.",Ничего себе. А уверенности-то сколько было.,Vaya. Y con tanta seguridad que lo hiciste.
+"Well, it sure looks like somebody's order.",Ну да. Это точно чей-то заказ.,"Bueno, seguro que es el pedido de alguien."
+Okay... I'll pretend I didn't wait for that.,"Ладно… сделаю вид, что я этого не ждал.",Vale… haré como si no hubiera esperado por esto.
+I'll take my money back. You can keep the surprise.,Верните деньги. Сюрприз можете оставить себе.,Devuélveme el dinero. Quédate con la sorpresa.
+Right. I guess listening costs extra here.,Понятно. У вас за внимательность доплачивать надо.,Claro. Supongo que escuchar aquí cuesta extra.
+Uh... I really tried to explain it. Oh well.,Э… я ведь правда старался объяснить. Ну ладно.,Eh… de verdad intenté explicarlo. En fin.
+That's one way to tell me it's time to go home.,"Ну, это тоже способ намекнуть, что мне пора домой.",Vaya forma de decirme que ya me puedo ir a casa.
+"Honestly, I was rooting for you.","А я, если честно, в вас верил.","La verdad, tenía fe en ti."
+Just vanilla. I'm not emotionally prepared for decisions today.,"Просто ваниль. Сегодня я не в том настроении, чтобы выбирать.",Solo vainilla. Hoy no tengo ánimo para tomar decisiones.
+One scoop of vanilla in a waffle cone.,Один шарик ванильного мороженого в вафельном рожке.,Una bola de vainilla en un cono de barquillo.
+Exactly what I needed today.,"Именно то, что мне сегодня было нужно.",Justo lo que necesitaba hoy.
+Something pink and ridiculously sweet!,Что-нибудь розовое и до смешного сладкое!,¡Algo rosa y ridículamente dulce!
+One scoop of strawberry with rainbow sprinkles. A cup or a cone works.,Один шарик клубничного с цветной посыпкой. Можно в стаканчике или рожке.,"Una bola de fresa con chispas de colores. En vasito o en cono, da igual."
+Yes! Now that's a happy ice cream.,"Да! Вот это я понимаю, мороженое для настроения.",¡Sí! Este helado sí que alegra el día.
+Two scoops of chocolate.,Два шарика шоколадного.,Dos bolas de chocolate.
+Actually... make that three.,Хотя… давайте три.,En realidad… mejor tres.
+Three! I'm glad I changed my mind.,"Три! Хорошо, что я передумал.",¡Tres! Qué bien que cambié de idea.
+"Blueberry at the bottom, vanilla on top. The order matters!","Черника снизу, ваниль сверху. Порядок важен!","Arándano abajo, vainilla arriba. ¡El orden importa!"
+Perfect. I always save the blueberry for last.,Идеально. Я всегда оставляю чернику напоследок.,Perfecto. Siempre dejo el arándano para el final.
+I want summer in a cup.,Хочу лето в стаканчике.,Quiero el verano en un vasito.
+A scoop each of mango and strawberry in a cup.,По одному шарику манго и клубники в стаканчике.,Una bola de mango y otra de fresa en un vasito.
+Tastes like the first day of summer break.,На вкус как первый день летних каникул.,Sabe al primer día de las vacaciones de verano.
+"Three scoops in a waffle cone, please.","Три шарика в вафельном рожке, пожалуйста.","Tres bolas en un cono de barquillo, por favor."
+"Strawberry in the middle, vanilla above and below.","Клубника посередине, ваниль сверху и снизу.","Fresa en el medio, vainilla arriba y abajo."
+And enough sprinkles to cheer me up.,"И посыпки побольше, чтобы поднять настроение.",Y suficientes chispas para alegrarme el día.
+"Yep, that cheered me up already.","Ага, настроение уже лучше.","Sí, esto ya me alegró el día."
+"Two scoops, please. Both should be fruit.","Два шарика, пожалуйста. Оба фруктовые.","Dos bolas, por favor. Las dos de fruta."
+Just nothing pink or yellow.,Только не розовое и не жёлтое.,Pero nada rosa ni amarillo.
+2 scoops of blueberry. A cup or a cone works.,Два шарика черничного. Можно в стаканчике или рожке.,"Dos bolas de arándano. En vasito o en cono, da igual."
+You got it. Blueberry is my favorite.,Угадали. Черника моя любимая.,¡Acertaste! El arándano es mi sabor favorito.
+"I want a strawberry cone. Three scoops, please.","Хочу клубничное в рожке. Три шарика, пожалуйста.","Quiero un cono de fresa. Tres bolas, por favor."
+Make the middle scoop different from the top and bottom.,Пусть средний шарик отличается от верхнего и нижнего.,Que la bola del medio sea distinta de la de arriba y la de abajo.
+I do love chocolate.,Я вообще очень люблю шоколад.,La verdad es que me encanta el chocolate.
+Strawberry → chocolate → strawberry (bottom to top) in a waffle cone.,"В вафельном рожке снизу вверх: клубника, шоколад, клубника.","En un cono de barquillo, de abajo arriba: fresa, chocolate y fresa."
+The chocolate surprise in the middle is the best part.,Шоколадный сюрприз посередине лучше всего.,La sorpresa de chocolate del medio es lo mejor.
+"One scoop of pistachio in a cup, please.","Один шарик фисташкового в стаканчике, пожалуйста.","Una bola de pistacho en un vasito, por favor."
+I want to eat it on my walk home.,Хочу съесть его по дороге домой.,Me lo quiero comer de camino a casa.
+Thanks! I think I'll take the long way home.,"Спасибо! Пожалуй, пойду домой длинной дорогой.",¡Gracias! Creo que me iré a casa por el camino largo.
+"One strawberry, one chocolate, and a cherry on top.","Шарик клубничного, шарик шоколадного и вишенка сверху.","Una bola de fresa, otra de chocolate y una cereza encima."
+That cherry was the bit I was waiting for.,Вот вишенку-то я и ждал!,Esa cereza era lo que más esperaba.
+"Vanilla with caramel, but NOT too much!","Ваниль с карамелью, только НЕ слишком много!","¡Vainilla con caramelo, pero NO demasiado!"
+That's just enough caramel.,Карамели в самый раз.,Está en su punto de caramelo.
+"One chocolate scoop in a cup with chocolate drizzle, please.","Шарик шоколадного в стаканчике с шоколадным соусом, пожалуйста.","Una bola de chocolate en un vasito con sirope de chocolate, por favor."
+Perfect. I might come back for seconds.,"Идеально. Возможно, вернусь за добавкой.",Perfecto. Igual vuelvo por otro.
+"One vanilla scoop in a cup, please.","Один шарик ванильного в стаканчике, пожалуйста.","Una bola de vainilla en un vasito, por favor."
+With rainbow sprinkles and a cherry on top.,С цветной посыпкой и вишенкой сверху.,Con chispas de colores y una cereza encima.
+I used to get this on my birthday.,Раньше мне такое покупали на день рождения.,Esto me lo compraban en mi cumpleaños.
