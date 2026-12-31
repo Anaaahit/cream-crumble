@@ -5,6 +5,8 @@ const SaveGame := preload("res://save_game.gd")
 const MusicLibrary := preload("res://music_library.gd")
 const MAX_SCOOPS := 3
 const STARTING_CASH := 2000
+const STARTING_FLAVORS := ["Chocolate", "Vanilla", "Strawberry", "Pistachio"]
+const FLAVOR_PRICES := {"Blueberry": 2500, "Mango": 3500}
 const BASE_COSTS := {"Waffle cone": 500, "Cup": 300}
 const SCOOP_COST := 600
 const TOPPING_COST := 200
@@ -109,6 +111,9 @@ var scoop_animation: Tween
 @onready var flavor_buttons: Array[Button] = [
 	%Chocolate, %Vanilla, %Blueberry, %Strawberry, %Pistachio, %Mango,
 ]
+@onready var flavor_purchase_buttons: Dictionary[String, Button] = {
+	"Blueberry": %BuyBlueberry, "Mango": %BuyMango,
+}
 @onready var topping_buttons: Array[Button] = [%ChocolateDrizzle, %CaramelDrizzle, %Sprinkles, %Cherry]
 
 
@@ -142,6 +147,8 @@ func _ready() -> void:
 		%LanguageOption.add_item(language)
 	%StoreButton.pressed.connect(_open_store)
 	%StoreBack.pressed.connect(_show_stage.bind(Stage.MENU))
+	for flavor in flavor_purchase_buttons:
+		flavor_purchase_buttons[flavor].pressed.connect(_purchase_flavor.bind(flavor))
 	%PauseButton.pressed.connect(_toggle_pause)
 	%OrderButton.pressed.connect(_toggle_order)
 	%OrderClose.pressed.connect(_toggle_order)
@@ -164,6 +171,7 @@ func _ready() -> void:
 	dialogue.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	saved_data = SaveGame.load_progress()
 	_load_progress()
+	_update_prep()
 	_update_cash_display(false)
 	_show_stage(Stage.MENU)
 	_play_selected_music()
@@ -230,11 +238,11 @@ func _start_shift() -> void:
 	_save_progress()
 
 
-func _available_orders() -> Array[int]:
+func _available_orders(flavors: Array[String]) -> Array[int]:
 	var available: Array[int] = []
 	for index in Shift.RECIPES.size():
 		var recipe := Shift.RECIPES[index]
-		var has_flavors: bool = recipe["scoops"].all(func(flavor): return unlocked_flavors.has(flavor))
+		var has_flavors: bool = recipe["scoops"].all(func(flavor): return flavors.has(flavor))
 		var has_toppings: bool = recipe["toppings"].all(func(topping): return unlocked_toppings.has(topping))
 		if has_flavors and has_toppings:
 			available.append(index)
@@ -246,7 +254,7 @@ func _show_next_customer() -> void:
 		upcoming_customers.assign(range(Shift.CUSTOMERS.size()))
 		upcoming_customers.shuffle()
 	if upcoming_orders.is_empty():
-		upcoming_orders = _available_orders()
+		upcoming_orders = _available_orders(unlocked_flavors)
 		if upcoming_orders.is_empty():
 			upcoming_orders.append(0)
 		upcoming_orders.shuffle()
@@ -460,8 +468,10 @@ func _load_shop_progress() -> void:
 	upcoming_orders.assign(saved_data.get("upcoming_orders", []))
 	shop_orders_served = int(saved_data.get("orders_served", 0))
 	shop_mood_total = int(saved_data.get("total_mood", 0))
-	unlocked_flavors.assign(saved_data.get("unlocked_flavors", flavor_buttons.map(func(button): return String(button.name))))
+	unlocked_flavors.assign(saved_data.get("unlocked_flavors", STARTING_FLAVORS))
 	unlocked_toppings.assign(saved_data.get("unlocked_toppings", topping_buttons.map(func(button): return String(button.name))))
+	var available := _available_orders(unlocked_flavors)
+	upcoming_orders.assign(upcoming_orders.filter(available.has))
 	upgrades = saved_data.get("upgrades", {}).duplicate(true)
 	furniture = saved_data.get("furniture", {}).duplicate(true)
 	relationships = saved_data.get("relationships", {}).duplicate(true)
@@ -916,12 +926,53 @@ func _open_store() -> void:
 	var in_progress := paused_at_ms >= 0 or not active_shift.is_empty()
 	var today := shift_number if in_progress else shift_number + 1
 	var service_day := today + posmod(-today, FREEZER_SERVICE_INTERVAL)
-	%StoreCash.text = _format_money(cash_cents)
 	%StoreRating.text = "%d%%" % _shop_rating() if shop_orders_served > 0 else tr("New shop")
 	var rent := int(active_shift.get("rent", shift_rent)) if in_progress else _daily_rent()
 	%StoreRent.text = tr("%s / day") % _format_money(rent)
 	%StoreRepairs.text = tr("%s on Day %d") % [_format_money(FREEZER_REPAIR_COST), service_day]
+	%StorePurchaseError.hide()
+	_update_store_flavors()
 	_show_stage(Stage.STORE)
+
+
+func _update_store_flavors() -> void:
+	%StoreCash.text = _format_money(cash_cents)
+	for flavor in flavor_purchase_buttons:
+		var button := flavor_purchase_buttons[flavor]
+		var price: int = FLAVOR_PRICES[flavor]
+		var unlocked := unlocked_flavors.has(flavor)
+		button.text = tr("Unlocked") if unlocked else tr("Unlock for %s") % _format_money(price)
+		button.disabled = unlocked or cash_cents < price
+		button.accessibility_name = "%s: %s" % [tr(flavor), button.text]
+
+
+func _purchase_flavor(flavor: String) -> void:
+	var price: int = FLAVOR_PRICES[flavor]
+	if stage != Stage.STORE or unlocked_flavors.has(flavor) or cash_cents < price:
+		return
+	var new_flavors := unlocked_flavors.duplicate()
+	new_flavors.append(flavor)
+	var previously_available := _available_orders(unlocked_flavors)
+	var new_orders := upcoming_orders.duplicate()
+	for index in _available_orders(new_flavors):
+		if not previously_available.has(index):
+			new_orders.append(index)
+	new_orders.shuffle()
+	var remaining_cash := cash_cents - price
+	if not _write_progress(saved_data.merged({
+		"cash_cents": remaining_cash,
+		"unlocked_flavors": new_flavors,
+		"upcoming_orders": new_orders,
+	}, true)):
+		%StorePurchaseError.show()
+		return
+	cash_cents = remaining_cash
+	unlocked_flavors = new_flavors
+	upcoming_orders = new_orders
+	%StorePurchaseError.hide()
+	_update_store_flavors()
+	_update_cash_display(false)
+	_update_prep()
 
 
 func _accept_order() -> void:
@@ -955,7 +1006,7 @@ func _choose_base(chosen: String) -> void:
 
 
 func _add_scoop(flavor: String, button: Button) -> void:
-	if base.is_empty() or scoops.size() >= MAX_SCOOPS or scooping:
+	if base.is_empty() or scoops.size() >= MAX_SCOOPS or scooping or not unlocked_flavors.has(flavor):
 		return
 	scooping = true
 	_update_prep()
@@ -1138,7 +1189,11 @@ func _update_prep() -> void:
 	%Cone.disabled = scooping
 	%Cup.disabled = scooping
 	for button in flavor_buttons:
-		button.disabled = not can_scoop or not unlocked_flavors.has(String(button.name))
+		var unlocked := unlocked_flavors.has(String(button.name))
+		button.visible = unlocked
+		button.disabled = not can_scoop or not unlocked
+	%BlueberryLid.visible = not %Blueberry.visible
+	%MangoLid.visible = not %Mango.visible
 	for button in topping_buttons:
 		button.disabled = not has_scoops or scooping or not unlocked_toppings.has(String(button.name))
 		button.set_pressed_no_signal(toppings.has(String(button.name)))

@@ -41,6 +41,11 @@ Main menu,Главное меню,Menú principal
 Next day,Следующий день,Día siguiente
 Shop rating,Рейтинг магазина,Valoración
 Freezer service,Сервис морозильника,Servicio del congelador
+Unlock flavors,Открыть вкусы,Desbloquear sabores
+Unlock for %s,Открыть за %s,Comprar por %s
+Unlocked,Открыто,Desbloqueado
+Locked,Закрыто,Bloqueado
+Could not save the flavor unlock.,Не удалось сохранить покупку вкуса.,No se pudo guardar el sabor desbloqueado.
 Back,Назад,Volver
 Close,Закрыть,Cerrar
 Pause,Пауза,Pausa
