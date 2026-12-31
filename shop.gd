@@ -1,6 +1,7 @@
 extends Control
 
 const Shift := preload("res://orders.gd")
+const Regulars := preload("res://regulars.gd")
 const SaveGame := preload("res://save_game.gd")
 const MusicLibrary := preload("res://music_library.gd")
 const MAX_SCOOPS := 3
@@ -37,6 +38,7 @@ enum Stage { MENU, SETTINGS, STORE, ORDER, PREP, REACTION, SUMMARY }
 var stage: Stage = Stage.MENU
 var order_index := -1
 var customer_index := -1
+var story_chapter := -1
 var upcoming_customers: Array[int] = []
 var upcoming_orders: Array[int] = []
 var cash_cents := STARTING_CASH
@@ -241,26 +243,59 @@ func _start_shift() -> void:
 func _available_orders(flavors: Array[String]) -> Array[int]:
 	var available: Array[int] = []
 	for index in Shift.RECIPES.size():
-		var recipe := Shift.RECIPES[index]
-		var has_flavors: bool = recipe["scoops"].all(func(flavor): return flavors.has(flavor))
-		var has_toppings: bool = recipe["toppings"].all(func(topping): return unlocked_toppings.has(topping))
-		if has_flavors and has_toppings:
+		if _can_make_order(Shift.RECIPES[index], flavors):
 			available.append(index)
 	return available
+
+
+func _can_make_order(order: Dictionary, flavors: Array[String]) -> bool:
+	return order["scoops"].all(flavors.has) and order["toppings"].all(unlocked_toppings.has)
 
 
 func _show_next_customer() -> void:
 	if upcoming_customers.is_empty():
 		upcoming_customers.assign(range(Shift.CUSTOMERS.size()))
 		upcoming_customers.shuffle()
-	if upcoming_orders.is_empty():
-		upcoming_orders = _available_orders(unlocked_flavors)
-		if upcoming_orders.is_empty():
-			upcoming_orders.append(0)
-		upcoming_orders.shuffle()
 	customer_index = _take_next_shuffled(upcoming_customers, customer_index)
-	order_index = _take_next_shuffled(upcoming_orders, order_index)
+	story_chapter = _next_story_chapter(_customer_id())
+	if story_chapter < 0:
+		if shift_customers_served == 0:
+			_queue_regular_visit()
+		if upcoming_orders.is_empty():
+			upcoming_orders = _available_orders(unlocked_flavors)
+			if upcoming_orders.is_empty():
+				upcoming_orders.append(0)
+			upcoming_orders.shuffle()
+		order_index = _take_next_shuffled(upcoming_orders, order_index)
 	_show_customer()
+
+
+func _story_chapters(customer_id: String) -> Array:
+	return Regulars.STORIES.get(customer_id, {}).get("chapters", [])
+
+
+func _next_story_chapter(customer_id: String) -> int:
+	var relationship: Dictionary = relationships.get(customer_id, {})
+	var chapter := int(relationship.get("story_step", 0))
+	var chapters := _story_chapters(customer_id)
+	if chapter >= chapters.size() or int(relationship.get("last_story_day", -1)) == shift_number:
+		return -1
+	return chapter if _can_make_order(chapters[chapter], unlocked_flavors) else -1
+
+
+func _queue_regular_visit() -> void:
+	# Give a regular in the current lineup an early visit each shift.
+	var eligible := upcoming_customers.filter(func(index): return _next_story_chapter(_customer_id(index)) >= 0)
+	if not eligible.is_empty():
+		var next_regular: int = eligible.pick_random()
+		upcoming_customers.erase(next_regular)
+		upcoming_customers.push_back(next_regular)
+
+
+func _current_order() -> Dictionary:
+	if story_chapter >= 0:
+		return _story_chapters(_customer_id())[story_chapter]
+	return Shift.RECIPES[order_index]
 
 
 func _take_next_shuffled(queue: Array[int], previous: int) -> int:
@@ -333,7 +368,7 @@ func _refresh_dialogue_buttons() -> void:
 	var taking_order := stage == Stage.ORDER
 	dialogue_action.visible = taking_order
 	dialogue_action.text = tr("Next") if _has_more_dialogue() else tr("OK")
-	%AskAgain.visible = taking_order and not _has_more_dialogue() and not order_clarified and Shift.RECIPES[order_index].has("clarification")
+	%AskAgain.visible = taking_order and not _has_more_dialogue() and not order_clarified and _current_order().has("clarification")
 
 
 func _clarify_order() -> void:
@@ -350,18 +385,27 @@ func _clarify_order() -> void:
 
 
 func _load_dialogue_pages() -> void:
-	var order := Shift.RECIPES[order_index]
+	var order := _current_order()
 	dialogue_pages.assign(order["request"])
 	if order_clarified:
 		dialogue_pages.assign([order["clarification"]])
 		return
-	var greeting: String = Shift.HESITANT_GREETINGS.get(_customer_id(), "")
+	var customer_id := _customer_id()
+	var relationship: Dictionary = relationships.get(customer_id, {})
+	if story_chapter >= 0:
+		if story_chapter > 0 and not relationship.get("last_story_order_correct", true):
+			dialogue_pages.push_front(Regulars.RETRY_GREETING)
+		return
+	var greeting: String = Shift.HESITANT_GREETINGS.get(customer_id, "")
+	var story: Dictionary = Regulars.STORIES.get(customer_id, {})
+	if not story.is_empty() and int(relationship.get("story_step", 0)) >= story["chapters"].size():
+		greeting = story["after_story"]
 	if not greeting.is_empty():
 		dialogue_pages.push_front(greeting)
 
 
 func _order_transcript() -> String:
-	var order := Shift.RECIPES[order_index]
+	var order := _current_order()
 	if order_clarified:
 		return tr(order["clarification"])
 	var pages: Array = order["request"]
@@ -464,6 +508,7 @@ func _load_shop_progress() -> void:
 	cash_cents = int(saved_data.get("cash_cents", STARTING_CASH))
 	customer_index = int(saved_data.get("customer_index", -1))
 	order_index = int(saved_data.get("last_order_index", -1))
+	story_chapter = -1
 	upcoming_customers.assign(saved_data.get("upcoming_customers", []))
 	upcoming_orders.assign(saved_data.get("upcoming_orders", []))
 	shop_orders_served = int(saved_data.get("orders_served", 0))
@@ -774,6 +819,7 @@ func _save_progress() -> void:
 			"phase": phase,
 			"elapsed_ms": clock_ms - shift_started_ms,
 			"order_index": order_index,
+			"story_chapter": story_chapter,
 			"order_clarified": order_clarified,
 			"dialogue_page": dialogue_page,
 			"customer_mood": customer_mood,
@@ -820,8 +866,12 @@ func _write_progress(data: Dictionary) -> bool:
 
 func _restore_shift(data: Dictionary) -> void:
 	shift_started_ms = Time.get_ticks_msec() - int(data.get("elapsed_ms", 0))
-	order_index = posmod(int(data.get("order_index", 0)), Shift.RECIPES.size())
 	customer_index = posmod(maxi(customer_index, 0), Shift.CUSTOMERS.size())
+	var saved_chapter := int(data.get("story_chapter", -1))
+	story_chapter = saved_chapter if saved_chapter < _story_chapters(_customer_id()).size() and saved_chapter >= 0 else -1
+	order_index = int(data.get("order_index", 0))
+	if story_chapter < 0:
+		order_index = posmod(order_index, Shift.RECIPES.size())
 	order_clarified = bool(data.get("order_clarified", false))
 	_set_mood(int(data.get("customer_mood", 100)))
 	prep_start_mood = int(data.get("prep_start_mood", customer_mood))
@@ -982,7 +1032,7 @@ func _accept_order() -> void:
 	if _is_closing_time():
 		_show_shift_summary()
 		return
-	var order := Shift.RECIPES[order_index]
+	var order := _current_order()
 	var payment := _order_price(order)
 	cash_cents += payment
 	shift_payments += payment
@@ -1206,7 +1256,7 @@ func _update_prep() -> void:
 func _serve() -> void:
 	if stage != Stage.PREP or paused_at_ms >= 0 or order_open or scoops.is_empty() or scooping:
 		return
-	var order := Shift.RECIPES[order_index]
+	var order := _current_order()
 	var price := _order_price(order)
 	var base_matches: bool = order["base"] == "" or base == order["base"]
 	var matches: bool = base_matches and _scoops_match(order) and _toppings_match(order["toppings"])
@@ -1228,6 +1278,10 @@ func _serve() -> void:
 	var relationship: Dictionary = relationships.get(customer_id, {"visits": 0, "total_mood": 0})
 	relationship["visits"] += 1
 	relationship["total_mood"] += customer_mood
+	if story_chapter >= 0:
+		relationship["story_step"] = story_chapter + 1
+		relationship["last_story_day"] = shift_number
+		relationship["last_story_order_correct"] = matches
 	relationships[customer_id] = relationship
 	_update_cash_display(matches)
 	reaction_deadline_ms = Time.get_ticks_msec() + REACTION_DURATION_MS
@@ -1236,8 +1290,8 @@ func _serve() -> void:
 	_save_progress()
 
 
-func _customer_id() -> String:
-	return Shift.CUSTOMERS[customer_index].resource_path.get_file().get_basename()
+func _customer_id(index := -1) -> String:
+	return Shift.CUSTOMERS[index if index >= 0 else customer_index].resource_path.get_file().get_basename()
 
 
 func _finish_service() -> void:
