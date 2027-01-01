@@ -284,6 +284,30 @@ mouse_filter = 2
 texture = ExtResource("4_shop")
 expand_mode = 1
 
+[node name="WaitingStudentTwo" type="TextureRect" parent="Shop"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 103.0
+offset_top = 402.0
+offset_right = 413.0
+offset_bottom = 816.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WaitingStudentOne" type="TextureRect" parent="Shop"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 285.0
+offset_top = 375.0
+offset_right = 615.0
+offset_bottom = 816.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="CustomerArea" type="Control" parent="Shop"]
 layout_mode = 0
 offset_left = 435.0
@@ -304,6 +328,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="OrderBubble" type="TextureRect" parent="Shop"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 841.0
 offset_top = 320.0
@@ -347,6 +372,21 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"ActionButton"
 theme_override_font_sizes/font_size = 26
 text = "OK"
+
+[node name="WaitingMessage" type="Label" parent="Shop"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 575.0
+offset_top = 526.0
+offset_right = 1095.0
+offset_bottom = 594.0
+mouse_filter = 2
+theme_override_styles/normal = SubResource("Paper")
+theme_override_font_sizes/font_size = 27
+text = "Waiting for customers…"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Prep" type="Control" parent="."]
 unique_name_in_owner = true
@@ -628,6 +668,38 @@ mouse_filter = 2
 texture = ExtResource("7_scoop")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="DayEventDisplay" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 202.0
+offset_top = 19.0
+offset_right = 575.0
+offset_bottom = 99.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="DayEventTitle" type="Label" parent="DayEventDisplay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 357.0
+offset_bottom = 41.0
+theme_override_colors/font_color = Color(0.22, 0.38, 0.29, 1)
+theme_override_font_sizes/font_size = 25
+vertical_alignment = 1
+
+[node name="DayEventDetail" type="Label" parent="DayEventDisplay"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 40.0
+offset_right = 357.0
+offset_bottom = 70.0
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
 
 [node name="ClockDisplay" type="Panel" parent="."]
 unique_name_in_owner = true

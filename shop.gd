@@ -26,12 +26,28 @@ const MIN_WAITING_MOOD := 25
 const ASK_AGAIN_MOOD_LOSS := 5
 const DIALOGUE_LETTERS_PER_SECOND := 44.0
 const REACTION_DURATION_MS := 3500
+const HEATWAVE_REACTION_MS := 1900
+const RAIN_OPENING_DELAY := 6.0
+const RAIN_ARRIVAL_DELAY := 11.0
+const SCHOOL_ARRIVAL_DELAY := 4.0
+const SCHOOL_GROUP_SIZE := 3
+const SCHOOL_STUDENTS := ["c7bcf", "c8bcm", "c12bfme", "c13bm", "c15bfari"]
 const OPENING_TIME_MINUTES := 10 * 60
 const CLOSING_TIME_MINUTES := 19 * 60
 const SHIFT_DURATION_SECONDS := 240.0
 const SHIFT_AUTOSAVE_INTERVAL_MS := 2000
 
-enum Stage { MENU, SETTINGS, STORE, ORDER, PREP, REACTION, SUMMARY }
+enum Stage { MENU, SETTINGS, STORE, ORDER, PREP, REACTION, SUMMARY, WAITING }
+enum DayEvent { NORMAL, HEATWAVE, RAIN, SCHOOL }
+
+const DAY_EVENTS: Array[DayEvent] = [
+	DayEvent.NORMAL, DayEvent.HEATWAVE, DayEvent.NORMAL, DayEvent.RAIN, DayEvent.NORMAL, DayEvent.SCHOOL,
+]
+const EVENT_DESCRIPTIONS := {
+	DayEvent.HEATWAVE: ["Heatwave", "Customers arrive faster"],
+	DayEvent.RAIN: ["Rainy day", "Fewer customers are out"],
+	DayEvent.SCHOOL: ["School event", "Students are visiting in groups"],
+}
 
 @export var music_tracks: Array[AudioStream] = []
 
@@ -41,6 +57,7 @@ var customer_index := -1
 var story_chapter := -1
 var upcoming_customers: Array[int] = []
 var upcoming_orders: Array[int] = []
+var school_group: Array[int] = []
 var cash_cents := STARTING_CASH
 var displayed_cash_cents := STARTING_CASH
 var paused_stage: Stage = Stage.MENU
@@ -59,6 +76,7 @@ var shift_number := 0
 var shift_started_ms := 0
 var next_shift_autosave_ms := 0
 var shift_seconds := 0.0
+var next_arrival_time := 0.0
 var displayed_clock_minutes := -1
 var shift_customers_served := 0
 var shift_payments := 0
@@ -105,6 +123,7 @@ var scoop_animation: Tween
 @onready var prep: Control = %Prep
 @onready var portrait: TextureRect = %Portrait
 @onready var portrait_home_y := portrait.position.y
+@onready var waiting_students: Array[TextureRect] = [%WaitingStudentOne, %WaitingStudentTwo]
 @onready var dialogue: Label = %Dialogue
 @onready var dialogue_action: Button = %DialogueAction
 @onready var scoop_tool: TextureRect = %ScoopTool
@@ -206,8 +225,11 @@ func _process(delta: float) -> void:
 	if not _in_game() or paused_at_ms >= 0:
 		return
 	_update_shift_time()
-	if stage == Stage.ORDER and _is_closing_time():
+	if stage in [Stage.ORDER, Stage.WAITING] and _is_closing_time():
 		_show_shift_summary()
+		return
+	if stage == Stage.WAITING and shift_seconds >= next_arrival_time:
+		_queue_next_arrival(0.0)
 		return
 	if stage == Stage.REACTION and Time.get_ticks_msec() >= reaction_deadline_ms:
 		_finish_service()
@@ -225,6 +247,7 @@ func _start_shift() -> void:
 	shift_number += 1
 	shift_started_ms = Time.get_ticks_msec()
 	shift_seconds = 0.0
+	school_group.clear()
 	shift_customers_served = 0
 	shift_payments = 0
 	shift_refunds = 0
@@ -236,7 +259,20 @@ func _start_shift() -> void:
 	shift_mood_total = 0
 	%ClockDay.text = tr("Day %d") % shift_number
 	_update_clock_display()
-	_show_next_customer()
+	_queue_next_arrival(RAIN_OPENING_DELAY if _day_event() == DayEvent.RAIN else 0.0)
+
+
+func _day_event() -> DayEvent:
+	return DAY_EVENTS[posmod(shift_number - 1, DAY_EVENTS.size())] if shift_number > 0 else DayEvent.NORMAL
+
+
+func _queue_next_arrival(delay: float) -> void:
+	if delay > 0.0:
+		next_arrival_time = shift_seconds + delay
+		_show_stage(Stage.WAITING)
+		%PauseButton.grab_focus()
+	else:
+		_show_next_customer()
 	_save_progress()
 
 
@@ -253,10 +289,7 @@ func _can_make_order(order: Dictionary, flavors: Array[String]) -> bool:
 
 
 func _show_next_customer() -> void:
-	if upcoming_customers.is_empty():
-		upcoming_customers.assign(range(Shift.CUSTOMERS.size()))
-		upcoming_customers.shuffle()
-	customer_index = _take_next_shuffled(upcoming_customers, customer_index)
+	customer_index = _next_customer_index()
 	story_chapter = _next_story_chapter(_customer_id())
 	if story_chapter < 0:
 		if shift_customers_served == 0:
@@ -268,6 +301,37 @@ func _show_next_customer() -> void:
 			upcoming_orders.shuffle()
 		order_index = _take_next_shuffled(upcoming_orders, order_index)
 	_show_customer()
+
+
+func _next_customer_index() -> int:
+	var school_event := _day_event() == DayEvent.SCHOOL
+	var slot := shift_customers_served % (SCHOOL_GROUP_SIZE + 1)
+	if school_event and slot > 0 and slot < school_group.size():
+		return school_group[slot]
+	if upcoming_customers.is_empty():
+		upcoming_customers.assign(range(Shift.CUSTOMERS.size()))
+		upcoming_customers.shuffle()
+	if school_event and slot == 0:
+		_form_school_group()
+		return school_group[0]
+	school_group.clear()
+	return _take_next_shuffled(upcoming_customers, customer_index)
+
+
+func _form_school_group() -> void:
+	var students := upcoming_customers.filter(func(index): return _customer_id(index) in SCHOOL_STUDENTS)
+	if students.size() < SCHOOL_GROUP_SIZE:
+		var remaining: Array[int] = []
+		for index in Shift.CUSTOMERS.size():
+			if _customer_id(index) in SCHOOL_STUDENTS and not students.has(index):
+				remaining.append(index)
+		remaining.shuffle()
+		students.append_array(remaining)
+	school_group.assign(students.slice(0, SCHOOL_GROUP_SIZE))
+	if school_group.front() == customer_index:
+		school_group.push_back(school_group.pop_front())
+	for student in school_group:
+		upcoming_customers.erase(student)
 
 
 func _story_chapters(customer_id: String) -> Array:
@@ -390,6 +454,8 @@ func _load_dialogue_pages() -> void:
 	if order_clarified:
 		dialogue_pages.assign([order["clarification"]])
 		return
+	if not school_group.is_empty() and school_group.front() == customer_index:
+		dialogue_pages.push_front("We're here after the school event. I'll order first.")
 	var customer_id := _customer_id()
 	var relationship: Dictionary = relationships.get(customer_id, {})
 	if story_chapter >= 0:
@@ -439,13 +505,18 @@ func _show_stage(next: Stage) -> void:
 	%SettingsButton.visible = stage == Stage.MENU
 	%StoreButton.visible = stage == Stage.MENU
 	%StoreOverlay.visible = stage == Stage.STORE
-	shop.visible = stage == Stage.ORDER or stage == Stage.REACTION
+	var at_counter := stage == Stage.ORDER or stage == Stage.REACTION
+	shop.visible = at_counter or stage == Stage.WAITING
+	portrait.visible = at_counter
+	%OrderBubble.visible = at_counter
+	%WaitingMessage.visible = stage == Stage.WAITING
 	prep.visible = stage == Stage.PREP
 	summary.visible = stage == Stage.SUMMARY
 	_refresh_dialogue_buttons()
 	%CashDisplay.visible = shop.visible or prep.visible
-	%MoodDisplay.visible = shop.visible or prep.visible
+	%MoodDisplay.visible = at_counter or prep.visible
 	%ClockDisplay.visible = shop.visible or prep.visible
+	_refresh_day_event()
 	_refresh_overlays()
 	if stage == Stage.MENU:
 		%Play.grab_focus()
@@ -455,6 +526,23 @@ func _show_stage(next: Stage) -> void:
 		%StoreBack.grab_focus()
 	elif stage == Stage.SUMMARY:
 		%NextShift.grab_focus()
+
+
+func _refresh_day_event() -> void:
+	var event := _day_event()
+	var student_position := school_group.find(customer_index)
+	var serving_group := student_position >= 0 and stage in [Stage.ORDER, Stage.PREP, Stage.REACTION]
+	%DayEventDisplay.visible = _in_game() and event != DayEvent.NORMAL
+	if %DayEventDisplay.visible:
+		var description: Array = EVENT_DESCRIPTIONS[event]
+		%DayEventTitle.text = tr(description[0])
+		%DayEventDetail.text = tr("Student %d of %d") % [student_position + 1, school_group.size()] if serving_group else tr(description[1])
+	for slot in waiting_students.size():
+		var waiting_student := waiting_students[slot]
+		var member := student_position + slot + 1
+		waiting_student.visible = serving_group and shop.visible and member < school_group.size()
+		if waiting_student.visible:
+			waiting_student.texture = Shift.CUSTOMERS[school_group[member]]
 
 
 func _close_settings() -> void:
@@ -486,7 +574,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _in_game() -> bool:
-	return stage == Stage.ORDER or stage == Stage.PREP or stage == Stage.REACTION
+	return stage in [Stage.ORDER, Stage.PREP, Stage.REACTION, Stage.WAITING]
 
 
 func _play_from_menu() -> void:
@@ -509,6 +597,7 @@ func _load_shop_progress() -> void:
 	customer_index = int(saved_data.get("customer_index", -1))
 	order_index = int(saved_data.get("last_order_index", -1))
 	story_chapter = -1
+	school_group.clear()
 	upcoming_customers.assign(saved_data.get("upcoming_customers", []))
 	upcoming_orders.assign(saved_data.get("upcoming_orders", []))
 	shop_orders_served = int(saved_data.get("orders_served", 0))
@@ -606,6 +695,7 @@ func _apply_language() -> void:
 	%ClockDay.text = tr("Day %d") % shift_number
 	displayed_clock_minutes = -1
 	_update_clock_display()
+	_refresh_day_event()
 	_render_cash(displayed_cash_cents)
 	_render_mood()
 	_refresh_dialogue_buttons()
@@ -808,18 +898,22 @@ func _save_progress() -> void:
 	next_shift_autosave_ms = now_ms + SHIFT_AUTOSAVE_INTERVAL_MS
 	var active_stage := paused_stage if paused_at_ms >= 0 else stage
 	var shift_data: Dictionary = {}
-	if active_stage in [Stage.ORDER, Stage.PREP, Stage.REACTION]:
+	if active_stage in [Stage.ORDER, Stage.PREP, Stage.REACTION, Stage.WAITING]:
 		var clock_ms := paused_at_ms if paused_at_ms >= 0 else now_ms
 		var phase := "order"
 		if active_stage == Stage.PREP:
 			phase = "prep"
 		elif active_stage == Stage.REACTION:
 			phase = "served"
+		elif active_stage == Stage.WAITING:
+			phase = "waiting"
 		shift_data = {
 			"phase": phase,
 			"elapsed_ms": clock_ms - shift_started_ms,
 			"order_index": order_index,
 			"story_chapter": story_chapter,
+			"school_group": school_group,
+			"next_arrival_time": next_arrival_time,
 			"order_clarified": order_clarified,
 			"dialogue_page": dialogue_page,
 			"customer_mood": customer_mood,
@@ -867,6 +961,8 @@ func _write_progress(data: Dictionary) -> bool:
 func _restore_shift(data: Dictionary) -> void:
 	shift_started_ms = Time.get_ticks_msec() - int(data.get("elapsed_ms", 0))
 	customer_index = posmod(maxi(customer_index, 0), Shift.CUSTOMERS.size())
+	school_group.assign(data.get("school_group", []))
+	next_arrival_time = float(data.get("next_arrival_time", 0.0))
 	var saved_chapter := int(data.get("story_chapter", -1))
 	story_chapter = saved_chapter if saved_chapter < _story_chapters(_customer_id()).size() and saved_chapter >= 0 else -1
 	order_index = int(data.get("order_index", 0))
@@ -890,6 +986,13 @@ func _restore_shift(data: Dictionary) -> void:
 	var phase: String = data.get("phase", "order")
 	if phase == "served":
 		_finish_service()
+		return
+	if phase == "waiting":
+		if _is_closing_time():
+			_show_shift_summary()
+		else:
+			_show_stage(Stage.WAITING)
+			%PauseButton.grab_focus()
 		return
 	portrait.texture = Shift.CUSTOMERS[customer_index]
 	_load_dialogue_pages()
@@ -1284,7 +1387,8 @@ func _serve() -> void:
 		relationship["last_story_order_correct"] = matches
 	relationships[customer_id] = relationship
 	_update_cash_display(matches)
-	reaction_deadline_ms = Time.get_ticks_msec() + REACTION_DURATION_MS
+	var reaction_length := HEATWAVE_REACTION_MS if _day_event() == DayEvent.HEATWAVE else REACTION_DURATION_MS
+	reaction_deadline_ms = Time.get_ticks_msec() + reaction_length
 	_show_stage(Stage.REACTION)
 	_animate_reaction(matches)
 	_save_progress()
@@ -1298,9 +1402,16 @@ func _finish_service() -> void:
 	_update_shift_time()
 	if _is_closing_time():
 		_show_shift_summary()
-	else:
-		_show_next_customer()
-		_save_progress()
+		return
+	var delay := 0.0
+	match _day_event():
+		DayEvent.RAIN:
+			delay = RAIN_ARRIVAL_DELAY
+		DayEvent.SCHOOL:
+			var next_student := school_group.find(customer_index) + 1
+			if school_group.is_empty() or next_student >= school_group.size():
+				delay = SCHOOL_ARRIVAL_DELAY
+	_queue_next_arrival(delay)
 
 
 func _scoops_match(order: Dictionary) -> bool:
